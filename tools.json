@@ -5,4 +5,10 @@
   "file": "drawing-board.html",
   "icon": "🎨"
   }
+  {
+  "name": "Keyframe Animator",
+  "desc": "Покадровая анимация изображений",
+  "file": "keyframe-animator.html",
+  "icon": "🎬"
+  }
 ]
