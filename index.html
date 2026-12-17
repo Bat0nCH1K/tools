@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Инструменты</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <h1>🛠 Инструменты</h1>
+    <p class="subtitle">Полезные утилиты в одном месте</p>
+  </header>
+
+  <main>
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Поиск инструментов..." autocomplete="off">
+    </div>
+    <section id="grid" class="grid"></section>
+    <p id="empty" class="empty" hidden>Ничего не найдено</p>
+  </main>
+
+  <script>
+    // Загружаем список инструментов из tools.json
+    async function init() {
+      const grid = document.getElementById('grid');
+      const empty = document.getElementById('empty');
+      const search = document.getElementById('search');
+
+      let tools = [];
+      try {
+        const res = await fetch('tools.json', { cache: 'no-store' });
+        tools = await res.json();
+      } catch (e) {
+        console.error('Не удалось загрузить tools.json:', e);
+        grid.innerHTML = '<p class="error">Ошибка загрузки списка инструментов.</p>';
+        return;
+      }
+
+      function render(list) {
+        grid.innerHTML = '';
+        empty.hidden = list.length > 0;
+
+        list.forEach(tool => {
+          const card = document.createElement('a');
+          card.className = 'card';
+          card.href = tool.file;
+          card.target = '_blank';
+          card.innerHTML = `
+            <span class="icon">${tool.icon || '🧰'}</span>
+            <span class="name">${escapeHtml(tool.name)}</span>
+            ${tool.desc ? `<span class="desc">${escapeHtml(tool.desc)}</span>` : ''}
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({
+          '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+        }[c]));
+      }
+
+      render(tools);
+
+      search.addEventListener('input', () => {
+        const q = search.value.trim().toLowerCase();
+        const filtered = q
+          ? tools.filter(t =>
+              t.name.toLowerCase().includes(q) ||
+              (t.desc || '').toLowerCase().includes(q))
+          : tools;
+        render(filtered);
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
